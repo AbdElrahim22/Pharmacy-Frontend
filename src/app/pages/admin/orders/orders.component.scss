@@ -1,0 +1,144 @@
+.admin-orders {
+    padding: var(--space-10) 0;
+}
+
+.page-header {
+    margin-bottom: var(--space-8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h1 {
+        font-size: var(--text-2xl);
+        font-weight: 700;
+    }
+
+    p {
+        color: var(--text-muted);
+    }
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover:not(:disabled) {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+
+.orders-table-container {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-6);
+    overflow-x: auto;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: var(--space-4);
+        text-align: left;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    th {
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: var(--gray-50);
+    }
+}
+
+.status-select {
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+
+    &:hover {
+        filter: brightness(0.95);
+    }
+
+    &.status-success {
+        background: white;
+        color: black;
+        border: 2px solid #22c55e;
+    }
+
+    &.status-warning {
+        background: white;
+        color: black;
+        border: 2px solid #f97316;
+    }
+
+    &.status-danger {
+        background: white;
+        color: black;
+        border: 2px solid #ef4444;
+    }
+
+    &.status-neutral {
+        background: white;
+        color: black;
+        border: 2px solid #94a3b8;
+    }
+
+    option {
+        color: black;
+        background: white;
+    }
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    display: inline-block;
+    background: white !important;
+    color: black !important;
+    border-width: 2px;
+    border-style: solid;
+
+    &.status-success {
+        border-color: #22c55e;
+    }
+
+    &.status-warning {
+        border-color: #f97316;
+    }
+
+    &.status-danger {
+        border-color: #ef4444;
+    }
+
+    &.status-neutral {
+        border-color: #94a3b8;
+    }
+}
+
+.order-item-preview {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}

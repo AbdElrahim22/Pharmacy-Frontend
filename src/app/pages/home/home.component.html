@@ -1,0 +1,214 @@
+<app-header></app-header>
+
+<main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span></span>
+                        Welcome to MediCare
+                    </div>
+                    <h1 class="hero-title">
+                        Your Health, <span>Our Priority</span>
+                    </h1>
+                    <p class="hero-description">
+                        Get your medicines delivered at your doorstep. We provide quality healthcare products
+                        with expert guidance and fast delivery services.
+                    </p>
+
+                    <!-- Search Bar -->
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search for medicines, vitamins, supplements..."
+                            [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
+                            (keyup.enter)="onSearch()">
+                        <button class="btn-search" (click)="onSearch()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">10K+</span>
+                            <span class="stat-label">Products</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50K+</span>
+                            <span class="stat-label">Happy Customers</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">Support</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-image">
+                    <div class="hero-visual">
+                        <div class="hero-circle"></div>
+                        <div class="hero-icon">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="50" r="45" fill="white" fill-opacity="0.2" />
+                                <path d="M50 20L50 80M20 50L80 50" stroke="white" stroke-width="8"
+                                    stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section section">
+        <div class="container">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Find what you need from our wide range of healthcare categories</p>
+
+            <div class="categories-grid">
+                @for (category of displayCategories(); track category.id) {
+                <app-category-card [category]="category"></app-category-card>
+                } @empty {
+                @if (isLoading()) {
+                @for (i of [1,2,3,4,5,6]; track i) {
+                <div class="skeleton-card"></div>
+                }
+                } @else {
+                <p class="empty-state">No categories found.</p>
+                }
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section class="products-section section">
+        <div class="container">
+            <div class="products-header">
+                <h2>Featured Products</h2>
+                <a routerLink="/products" class="view-all-btn">
+                    View All
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="products-grid">
+                @for (product of featuredProducts(); track product.id) {
+                <app-product-card [product]="product" (addedToCart)="onProductAddedToCart($event)">
+                </app-product-card>
+                } @empty {
+                @if (isLoading()) {
+                @for (i of [1,2,3,4,5,6,7,8]; track i) {
+                <div class="skeleton-product"></div>
+                }
+                } @else {
+                <div class="empty-state">
+                    <p>No products available at the moment.</p>
+                </div>
+                }
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon delivery">🚚</div>
+                    <div class="feature-content">
+                        <h3>Fast Delivery</h3>
+                        <p>Get your orders delivered within 24 hours in your city</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon support">👨‍⚕️</div>
+                    <div class="feature-content">
+                        <h3>Expert Care</h3>
+                        <p>Consult with certified pharmacists for guidance</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon secure">🔒</div>
+                    <div class="feature-content">
+                        <h3>Secure Payment</h3>
+                        <p>Your transactions are safe and encrypted</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon quality">✅</div>
+                    <div class="feature-content">
+                        <h3>Quality Products</h3>
+                        <p>100% genuine medicines from authorized brands</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prescription Section -->
+    <section class="prescription-section">
+        <div class="container">
+            <div class="prescription-container">
+                <div class="prescription-content">
+                    <h2>Upload Your Prescription</h2>
+                    <p>
+                        Don't have time to search? Simply upload your prescription and we'll
+                        prepare your order. Our pharmacists will verify and process it quickly.
+                    </p>
+                    <div class="prescription-steps">
+                        <div class="prescription-step">
+                            <span class="step-number">1</span>
+                            <span class="step-text">Upload prescription image</span>
+                        </div>
+                        <div class="prescription-step">
+                            <span class="step-number">2</span>
+                            <span class="step-text">We verify with our pharmacist</span>
+                        </div>
+                        <div class="prescription-step">
+                            <span class="step-number">3</span>
+                            <span class="step-text">Get medicines delivered</span>
+                        </div>
+                    </div>
+                    <button class="btn-white">
+                        Upload Prescription
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"
+                            height="20">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="prescription-image">
+                    <div class="upload-box">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">
+                            <h4>Drop your prescription here</h4>
+                            <p>or click to browse files</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<app-footer></app-footer>
+
+<!-- Loading Overlay -->
+@if (isLoading()) {
+<div class="loading-overlay">
+    <div class="spinner"></div>
+</div>
+}

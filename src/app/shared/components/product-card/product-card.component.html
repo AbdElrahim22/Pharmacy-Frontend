@@ -1,0 +1,41 @@
+<a [routerLink]="['/products', product.id]" class="product-card" [class.out-of-stock]="quantity <= 0">
+    <div class="product-image">
+        <img [src]="getProductImage()" [alt]="product.name" loading="lazy">
+
+        <!-- Badge -->
+        <span class="product-badge prescription" *ngIf="product.isPrescriptionRequired; else stockBadge">Rx
+            Required</span>
+        <ng-template #stockBadge>
+            <span class="product-badge out-of-stock" *ngIf="quantity <= 0">Out of Stock</span>
+            <span class="product-badge low-stock" *ngIf="quantity > 0 && quantity <= 5">Low Stock</span>
+            <span class="product-badge in-stock" *ngIf="quantity > 5">In Stock</span>
+        </ng-template>
+
+        <!-- Wishlist -->
+        <button class="product-wishlist" [class.active]="isWishlisted" (click)="toggleWishlist($event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="product-info">
+        <span class="product-category">{{ getCategoryName() }}</span>
+        <h3 class="product-name">{{ product.name }}</h3>
+        <p class="product-weight" *ngIf="product.dosageInformation">{{ product.dosageInformation }}</p>
+
+        <div class="product-footer">
+            <span class="product-price">
+                <span class="currency">EGP</span> {{ product.sellingPrice | number:'1.2-2' }}
+            </span>
+            <button class="add-to-cart-btn" (click)="addToCart($event)" [disabled]="quantity <= 0"
+                [title]="quantity <= 0 ? 'Out of Stock' : 'Add to Cart'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</a>

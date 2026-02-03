@@ -1,0 +1,62 @@
+<header class="header">
+  <div class="header-container">
+    <!-- Logo -->
+    <a routerLink="/" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 6V12C4 16.42 7.33 20.5 12 22C16.67 20.5 20 16.42 20 12V6L12 2Z" fill="white" />
+          <path d="M11 7H13V11H17V13H13V17H11V13H7V11H11V7Z" fill="#00A859" />
+        </svg>
+      </div>
+      <span class="logo-text">Medi<span>Care</span></span>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="nav-menu" [class.active]="showMobileMenu">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">Home</a>
+      <a routerLink="/products" routerLinkActive="active" class="nav-link">Medicines</a>
+      <a *ngIf="isAdmin" routerLink="/admin/dashboard" routerLinkActive="active"
+        class="nav-link admin-link">Dashboard</a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="nav-actions">
+      <!-- Cart Button -->
+      <a routerLink="/cart" class="cart-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 01-8 0" />
+        </svg>
+        <span class="cart-badge" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
+      </a>
+
+      <!-- Auth Buttons -->
+      <ng-container *ngIf="(isAuthenticated$ | async); else loginBtn">
+        <div class="user-menu">
+          <button class="user-btn" (click)="toggleMobileMenu()">
+            <span class="user-avatar">{{ (currentUser$ | async)?.fullName?.charAt(0) || 'U' }}</span>
+            <span class="user-name">{{ (currentUser$ | async)?.fullName || 'User' }}</span>
+          </button>
+          <div class="user-dropdown" *ngIf="showMobileMenu">
+            <a *ngIf="isAdmin" routerLink="/admin/dashboard">Admin Dashboard</a>
+            <a routerLink="/user/dashboard">My Orders</a>
+            <button (click)="logout()">Logout</button>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #loginBtn>
+        <a routerLink="/auth/login" class="btn btn-primary">Login</a>
+      </ng-template>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" (click)="toggleMobileMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+  </div>
+</header>

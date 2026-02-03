@@ -1,0 +1,133 @@
+<app-header></app-header>
+
+<main class="main-content">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Our Products</h1>
+            <p>Browse our wide range of healthcare products</p>
+        </div>
+
+        <div class="products-layout">
+            <!-- Top Filters Bar -->
+            <div class="filters-container">
+                <!-- Row 1: Search, Category, Price -->
+                <div class="filters-row primary-row">
+                    <div class="search-wrapper">
+                        <div class="search-input">
+                            <span class="search-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </span>
+                            <input type="text" placeholder="Search medicines..." [(ngModel)]="searchQuery"
+                                (input)="onSearch()">
+                        </div>
+                    </div>
+
+                    <div class="dropdowns-wrapper">
+                        <div class="custom-select">
+                            <select [(ngModel)]="selectedCategory" (change)="applyFilters()">
+                                <option value="">All Categories</option>
+                                <option *ngFor="let category of categories" [value]="category.id">
+                                    {{ category.name }}
+                                </option>
+                            </select>
+                            <span class="chevron">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <div class="custom-select">
+                            <select [(ngModel)]="sortBy" (change)="onSortChange()">
+                                <option value="name">All Prices</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                            </select>
+                            <span class="chevron">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Availability Filters -->
+                <div class="filters-row secondary-row">
+                    <div class="availability-filters">
+                        <span class="filter-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="21" x2="4" y2="14" />
+                                <line x1="4" y1="10" x2="4" y2="3" />
+                                <line x1="12" y1="21" x2="12" y2="12" />
+                                <line x1="12" y1="8" x2="12" y2="3" />
+                                <line x1="20" y1="21" x2="20" y2="16" />
+                                <line x1="20" y1="12" x2="20" y2="3" />
+                                <line x1="1" y1="14" x2="7" y2="14" />
+                                <line x1="9" y1="8" x2="15" y2="8" />
+                                <line x1="17" y1="16" x2="23" y2="16" />
+                            </svg>
+                            Availability:
+                        </span>
+                        
+                        <button class="pill-btn black" [class.active]="availabilityFilter === 'all'"
+                            (click)="onAvailabilityChange('all')">
+                            All
+                        </button>
+                        <button class="pill-btn white" [class.active]="availabilityFilter === 'in-stock'"
+                            (click)="onAvailabilityChange('in-stock')">
+                            In Stock
+                        </button>
+                        <button class="pill-btn white" [class.active]="availabilityFilter === 'low-stock'"
+                            (click)="onAvailabilityChange('low-stock')">
+                            Low Stock
+                        </button>
+                        <button class="pill-btn white" [class.active]="availabilityFilter === 'out-of-stock'"
+                            (click)="onAvailabilityChange('out-of-stock')">
+                            Out of Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-main">
+                <div class="products-info">
+                    <span>Showing {{ filteredProducts.length }} results</span>
+                </div>
+
+                <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+                    <app-product-card *ngFor="let product of filteredProducts" [product]="product"
+                        (addedToCart)="onProductAddedToCart($event)">
+                    </app-product-card>
+                </div>
+
+                <!-- Loading -->
+                <div class="products-grid" *ngIf="isLoading">
+                    <div class="skeleton-product" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" *ngIf="!isLoading && filteredProducts.length === 0">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No products found</h3>
+                    <p>Try adjusting your search or filter to find what you're looking for.</p>
+                    <button class="btn btn-primary" (click)="clearFilters()">Clear Filters</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<app-footer></app-footer>
+
+<!-- Toast -->
+<div class="toast-container" *ngIf="showToast">
+    <div class="toast success">
+        <span class="toast-message">{{ toastMessage }}</span>
+    </div>
+</div>

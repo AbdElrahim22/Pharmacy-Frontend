@@ -1,0 +1,37 @@
+<div class="modal-overlay" *ngIf="isVisible" (click)="onClose()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for your purchase. Your order has been received and is being processed.</p>
+
+            <div class="order-id-box">
+                <span class="label">Order ID:</span>
+                <span class="value">#{{ orderId.substring(0, 8) }}</span>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-primary" [routerLink]="['/user/dashboard']" [queryParams]="{tab: 'orders'}"
+                    (click)="onClose()">
+                    View My Orders
+                </button>
+                <button class="btn-outline" [routerLink]="['/']" (click)="onClose()">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+
+        <button class="close-btn" (click)="onClose()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+</div>

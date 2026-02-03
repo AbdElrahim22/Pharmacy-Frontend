@@ -1,0 +1,158 @@
+<div class="page-container">
+    <header class="page-header">
+        <div>
+            <h1>Inventory Management
+                @if ((vm$ | async); as vm) {
+                @if (vm.filter) {
+                <span class="filter-badge" [class.filter-danger]="vm.filter === 'outOfStock'"
+                    [class.filter-warning]="vm.filter === 'lowStock'"
+                    [class.filter-info]="vm.filter === 'expiringSoon'">
+                    {{ vm.filter === 'outOfStock' ? '🔴 Out of Stock' :
+                    vm.filter === 'lowStock' ? '⚠️ Low Stock' :
+                    '📅 Expiring Soon' }}
+                </span>
+                }
+                }
+            </h1>
+            <p>Monitor and update stock levels (Signal Managed 🏭)</p>
+        </div>
+        <div class="actions" style="display: flex; gap: 1rem; align-items: center;">
+            <label class="toggle-container"
+                style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer; background: #f8fafc; padding: 0.4rem 0.8rem; border-radius: 20px; border: 1px solid #e2e8f0;">
+                <input type="checkbox" [checked]="showAllProducts()" (change)="toggleShowAll()"
+                    style="cursor: pointer;">
+                <span style="font-weight: 500; color: #64748b;">Show All Products</span>
+            </label>
+            <button class="btn-primary" (click)="openModal('add')">+ Add Stock</button>
+            <div class="dropdown">
+                <button class="btn-outline">Special Actions ▾</button>
+                <div class="dropdown-content">
+                    <a (click)="openModal('expired')">🚩 Log Expired</a>
+                    <a (click)="openModal('damaged')">🩹 Log Damaged</a>
+                    <a (click)="openModal('returned')">🔄 Log Returned</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="table-card">
+        @if (vm$ | async; as vm) {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Batch #</th>
+                    <th>Current Stock</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (stock of vm.stocks; track stock.id) {
+                <tr>
+                    <td><strong>{{ getProductName(stock.productId || '', vm.products) }}</strong></td>
+                    <td>{{ stock.batchNumber || stock.purchaseDetailId || 'Batch-' + stock.id.substring(0,4) }}</td>
+                    <td><span class="stock-badge" [class.low]="(stock.quantity || 0) < 10">{{ stock.quantity }}</span>
+                    </td>
+                    <td>
+                        <span [style.color]="stock.expiryDate ? 'inherit' : '#ef4444'" style="font-weight: 500;">
+                            {{ stock.expiryDate ? (stock.expiryDate | date:'mediumDate') : ($any(stock).isVirtual ?
+                            '---' :
+                            'Missing Expiry') }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge" [class.active]="!$any(stock).isVirtual"
+                            [class.warning]="$any(stock).isVirtual">
+                            {{ $any(stock).isVirtual ? 'No Active Batch' : 'Active' }}
+                        </span>
+                    </td>
+                    <td>
+                        @if ($any(stock).isVirtual) {
+                        <button class="btn-icon add-success" (click)="openModal('add', stock.productId)"
+                            title="Add first batch">➕</button>
+                        } @else {
+                        <button class="btn-icon" (click)="openEditModal(stock)" title="Edit batch">✏️</button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" class="empty-state">Inventory is empty.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        } @else {
+        <div class="loading-state" style="text-align: center; padding: 3rem;">
+            <div class="spinner"></div>
+            <p>Loading inventory...</p>
+        </div>
+        }
+    </div>
+
+    <!-- Modal (Back inside page-container at the end, same as Products) -->
+    @if (showModal()) {
+    <div class="modal-overlay" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <button class="close-btn" (click)="closeModal()">×</button>
+            <h3>
+                @if(isEditing()) { Edit Stock Batch }
+                @else if(modalType() === 'add') { Add Stock }
+                @else if(modalType() === 'expired') { Log Expired Stock }
+                @else if(modalType() === 'damaged') { Log Damaged Stock }
+                @else { Log Returned Stock }
+            </h3>
+
+            <form [formGroup]="stockForm" (ngSubmit)="saveStock()">
+                <div class="form-group">
+                    <label>Select Product</label>
+                    <select formControlName="productId">
+                        <option value="">-- Choose Product --</option>
+                        @for (prod of allProducts(); track prod.id) {
+                        <option [value]="prod.id">{{ prod.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" formControlName="quantity">
+                    </div>
+                    <div class="form-group">
+                        <label>Batch Number <small
+                                style="color: #6b7280; font-weight: normal;">(Optional)</small></label>
+                        <input formControlName="batchNumber" placeholder="e.g. B-2024-001">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" formControlName="expiryDate">
+                </div>
+
+                @if (modalType() !== 'add') {
+                <div class="form-group">
+                    <label>Reason / Notes</label>
+                    <textarea formControlName="reason" rows="2"></textarea>
+                </div>
+                }
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" (click)="closeModal()"
+                        [disabled]="isSaving()">Cancel</button>
+                    <button type="submit" class="btn-primary" [disabled]="isSaving()">
+                        @if (isSaving()) {
+                        <span class="spinner-small"></span> Processing...
+                        } @else {
+                        Submit Record
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

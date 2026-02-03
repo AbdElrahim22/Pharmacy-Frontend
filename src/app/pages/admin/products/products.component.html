@@ -1,0 +1,158 @@
+<div class="page-container">
+    <header class="page-header">
+        <div>
+            <h1>Products</h1>
+            <p>Manage pharmacy products (Reactive 💊)</p>
+        </div>
+        <div class="actions" style="display: flex; gap: 1rem;">
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv" style="display: none">
+            <button class="btn-outline" (click)="fileInput.click()" [disabled]="isSaving()">📦 Import CSV</button>
+            <button class="btn-primary" (click)="openAddModal()">+ Add Product</button>
+        </div>
+    </header>
+
+    <div class="table-card">
+        @if (vm$ | async; as vm) {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (product of vm.products; track product.id) {
+                <tr>
+                    <td>
+                        @if (product.images && product.images.length > 0) {
+                        <img [src]="getProductImageUrl(product)" [alt]="product.name" class="product-img"
+                            (error)="$any($event.target).src='assets/placeholder-medicine.png'">
+                        } @else {
+                        <div class="img-placeholder">💊</div>
+                        }
+                    </td>
+                    <td><strong>{{ product.name }}</strong></td>
+                    <td>{{ product.sellingPrice | currency }}</td>
+                    <td>{{ getCategoryName(product.categoryId, vm.categories) }}</td>
+                    <td>
+                        <span class="stock-badge" [class.low]="product.totalQuantity <= 10"
+                            [class.medium]="product.totalQuantity > 10 && product.totalQuantity <= 50"
+                            [class.high]="product.totalQuantity > 50">
+                            {{ product.totalQuantity }} Units
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-icon" (click)="openEditModal(product)">✏️</button>
+                        <button class="btn-icon delete" (click)="deleteProduct(product)">🗑️</button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" class="empty-state">No products found. Add one!</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        } @else {
+        <div class="loading-state" style="text-align: center; padding: 3rem;">
+            <div class="spinner"></div>
+            <p>Loading products...</p>
+        </div>
+        }
+    </div>
+
+    <!-- Modal -->
+    <!-- Modal -->
+    @if (showModal()) {
+
+    <div class="modal-overlay" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <button class="close-btn" (click)="closeModal()">×</button>
+            <h3>{{ isEditing() ? 'Edit Product' : 'New Product' }}</h3>
+
+            <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" formControlName="name" placeholder="Medicine Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Brand</label>
+                        <input type="text" formControlName="brand" placeholder="Manufacturer/Brand">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="number" formControlName="sellingPrice">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" formControlName="initialQuantity" placeholder="0">
+                        @if (isEditing()) {
+                        <small class="hint-text text-muted">* Manage stock in Stock page</small>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select formControlName="categoryId">
+                            <option value="">-- Select Category --</option>
+                            @if (vm$ | async; as vm) {
+                            @for (cat of vm.categories; track cat.id) {
+                            <option [value]="cat.id">{{ cat.name }}</option>
+                            }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Barcode</label>
+                        <input type="text" formControlName="barcode" placeholder="Optional barcode">
+                    </div>
+                    <div class="form-group">
+                        <label>Active Ingredient</label>
+                        <input type="text" formControlName="activeIngredient" placeholder="e.g. Paracetamol">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dosage Info</label>
+                    <input type="text" formControlName="dosageInformation" placeholder="e.g. 500mg twice daily">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea formControlName="description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group checkbox">
+                    <label>
+                        <input type="checkbox" formControlName="isPrescriptionRequired">
+                        Requires Prescription?
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" (click)="closeModal()"
+                        [disabled]="isSaving()">Cancel</button>
+                    <button type="submit" class="btn-primary" [disabled]="productForm.invalid || isSaving()">
+                        @if (isSaving()) {
+                        <span class="spinner-small"></span> Saving...
+                        } @else {
+                        {{ isEditing() ? 'Update' : 'Create' }}
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }

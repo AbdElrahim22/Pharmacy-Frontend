@@ -1,0 +1,80 @@
+<div class="page-container">
+    <header class="page-header">
+        <div>
+            <h1>Categories</h1>
+            <p>Manage product categories (Reactive ✨)</p>
+        </div>
+        <button class="btn-primary" (click)="openAddModal()">+ Add Category</button>
+    </header>
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Sort Order</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (categories$ | async; as categoryList) {
+                @for (cat of categoryList; track cat.id) {
+                <tr>
+                    <td><strong>{{ cat.name }}</strong></td>
+                    <td>{{ cat.description || '-' }}</td>
+                    <td>{{ cat.displayOrder }}</td>
+                    <td>
+                        <button class="btn-icon" (click)="openEditModal(cat)">✏️</button>
+                        <button class="btn-icon delete"
+                            (click)="deleteCategory(cat); $event.stopPropagation()">🗑️</button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="4" class="empty-state">No categories found. Add one!</td>
+                </tr>
+                }
+                } @else {
+                <tr>
+                    <td colspan="4" class="empty-state">Loading categories...</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+@if (showModal()) {
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closeModal()">×</button>
+        <h3>{{ isEditing() ? 'Edit Category' : 'New Category' }}</h3>
+        <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+            <div class="form-group">
+                <label>Name</label>
+                <input formControlName="name" placeholder="Category Name">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea formControlName="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Sort Order (Lower appears first)</label>
+                <input type="number" formControlName="displayOrder">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-text" (click)="closeModal()" [disabled]="isSaving()">Cancel</button>
+                <button type="submit" class="btn-primary" [disabled]="categoryForm.invalid || isSaving()">
+                    @if (isSaving()) {
+                    <span class="spinner-small"></span> Saving...
+                    } @else {
+                    Save
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}

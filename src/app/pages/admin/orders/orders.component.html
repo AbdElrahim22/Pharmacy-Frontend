@@ -1,0 +1,65 @@
+<div class="admin-orders">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>User Order History</h1>
+                <p>View all purchases made by users</p>
+            </div>
+            <button class="btn-danger" (click)="deleteAllOrders()" [disabled]="isSaving()">
+                🗑️ Delete All Orders
+            </button>
+        </div>
+
+        <div class="orders-table-container">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Items</th>
+                    </tr>
+                </thead>
+                @if (orders$ | async; as orderList) {
+                <tbody>
+                    @for (order of orderList; track order.id) {
+                    <tr>
+                        <td>#{{ order.orderNumber || (order.id?.substring(0, 8) ?? 'N/A') }}</td>
+                        <td>{{ order.buyerName || order.userId }}</td>
+                        <td>{{ order.createdAt | date:'medium' }}</td>
+                        <td>{{ (order.total || 0) | currency }}</td>
+                        <td>
+                            <select [ngModel]="order.status" (ngModelChange)="updateStatus(order, $event)"
+                                [disabled]="isSaving()" class="status-badge" [ngClass]="getStatusClass(order.status)">
+                                @for (status of statusOptions; track status) {
+                                <option [value]="status">
+                                    {{ status }}
+                                </option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <div *ngFor="let item of order.items" class="order-item-preview">
+                                {{ item.quantity }}x {{ item.product?.name }}
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="empty-state">No orders found.</td>
+                    </tr>
+                    }
+                </tbody>
+                } @else {
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">Loading orders...</td>
+                    </tr>
+                </tbody>
+                }
+            </table>
+        </div>
+    </div>
+</div>

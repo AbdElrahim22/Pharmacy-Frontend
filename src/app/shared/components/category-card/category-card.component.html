@@ -1,0 +1,7 @@
+<a [routerLink]="['/products']" [queryParams]="{category: category.id}" class="category-card">
+    <div class="category-icon" [ngClass]="getColorClass()">
+        {{ getCategoryIcon() }}
+    </div>
+    <span class="category-name">{{ category.name }}</span>
+    <span class="category-count" *ngIf="category.products">{{ category.products.length }} Products</span>
+</a>

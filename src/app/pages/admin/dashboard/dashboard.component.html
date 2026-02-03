@@ -1,0 +1,328 @@
+<div class="container-fluid">
+    @if (vm$ | async; as vm) {
+    <header class="dashboard-header">
+        <h1>Admin Overview</h1>
+        <div class="report-controls">
+            <button class="btn-outline text-danger" (click)="closeDay(vm.orders, vm.payments)" [disabled]="isLoading()">
+                🔒 Close Business Day
+            </button>
+
+            <div class="divider"></div>
+
+            <select [ngModel]="reportRange()" (ngModelChange)="reportRange.set($event)">
+                <option value="daily">Daily (Today)</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="all">All Time</option>
+            </select>
+            <button class="btn-download" (click)="downloadReport()">
+                📥 Download CSV
+            </button>
+        </div>
+    </header>
+
+    @if (!vm.loading) {
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card" [routerLink]="['/admin/orders']">
+            <div class="stat-icon earnings">💰</div>
+            <div class="stat-info">
+                <h3>{{ getTotalEarnings(vm.orders) | currency:'EGP ' }}</h3>
+                <p>Revenue - {{ getRangeLabel() }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/orders']">
+            <div class="icon">📦</div>
+            <div class="details">
+                <h3>{{ getPaidOrdersCount(vm.orders) }}</h3>
+                <p>Orders - {{ getRangeLabel() }}</p>
+            </div>
+        </div>
+
+
+        <div class="stat-card" [routerLink]="['/admin/orders']">
+            <div class="icon warning">⏳</div>
+            <div class="details">
+                <h3>{{ getPendingOrdersCount(vm.orders) }}</h3>
+                <p>Pending Orders</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/products']">
+            <div class="icon">💊</div>
+            <div class="details">
+                <h3>{{ (vm.products || []).length }}</h3>
+                <p>Active Products</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/stock']">
+            <div class="icon">📊</div>
+            <div class="details">
+                <h3>{{ (vm.stock || []).length }}</h3>
+                <p>Stock Items</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/stock']">
+            <div class="icon">🔢</div>
+            <div class="details">
+                <h3>{{ getTotalStockQuantity(vm.stock) }}</h3>
+                <p>Total Quantity</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/categories']">
+            <div class="icon">📑</div>
+            <div class="details">
+                <h3>{{ (vm.categories || []).length }}</h3>
+                <p>Categories</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/users']">
+            <div class="icon">👥</div>
+            <div class="details">
+                <h3>{{ (vm.users || []).length }}</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+
+        <div class="stat-card" [routerLink]="['/admin/suppliers']">
+            <div class="icon">🤝</div>
+            <div class="details">
+                <h3>{{ (vm.suppliers || []).length }}</h3>
+                <p>Suppliers</p>
+            </div>
+        </div>
+
+        <!-- Alert Stat Cards -->
+        <div class="stat-card stat-danger" (click)="openOutOfStockModal()">
+            <div class="icon">🔴</div>
+            <div class="details">
+                <h3>{{ getOutOfStockItems(vm.stock).length }}</h3>
+                <p>Out of Stock</p>
+            </div>
+        </div>
+
+        <div class="stat-card stat-warning" (click)="openLowStockModal()">
+            <div class="icon">⚠️</div>
+            <div class="details">
+                <h3>{{ getLowStockItems(vm.stock).length }}</h3>
+                <p>Low Stock</p>
+            </div>
+        </div>
+
+        <div class="stat-card stat-info" (click)="openExpiringSoonModal()">
+            <div class="icon">📅</div>
+            <div class="details">
+                <h3>{{ getExpiringSoonItems(vm.stock).length }}</h3>
+                <p>Expiring Soon</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <section class="activity-section">
+        <div class="section-header">
+            <h2>Recent Orders - {{ getRangeLabel() }}</h2>
+            <button class="btn-text" [routerLink]="['/admin/orders']">View All Orders →</button>
+        </div>
+        <div class="table-responsive">
+            <table class="activity-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (order of vm.orders; track order.id) {
+                    <tr>
+                        <td><span class="order-id">#{{ order.id.substring(0,8) }}</span></td>
+                        <td>{{ getUserName(vm.users, order.userId) }}</td>
+                        <td>{{ order.createdAt | date:'medium' }}</td>
+                        <td><strong class="text-primary">{{ order.total | currency:'EGP ' }}</strong></td>
+                        <td><span class="status-badge" [class]="(order.status || 'Pending').toLowerCase()">{{
+                                order.status }}</span></td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: #6b7280;">No orders found for
+                            this period.</td>
+                    </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="3" style="text-align: right; font-weight: bold; padding: 1rem;">Total Revenue:</td>
+                        <td style="font-weight: bold;"><strong class="text-primary" style="font-size: 1.1rem;">{{
+                                getOrdersTotal(vm.orders) | currency:'EGP ' }}</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="activity-section">
+        <h2>Recent System Activity - {{ getRangeLabel() }}</h2>
+        <div class="table-responsive">
+            <table class="activity-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (log of vm.logs; track log.id) {
+                    <tr>
+                        <td>{{ log.createdAt | date:'short' }}</td>
+                        <td><small class="text-muted">{{ getUserName(vm.users, log.callerId) }}</small></td>
+                        <td><span class="badge">{{ log.actionType }}</span></td>
+                        <td>{{ log.description }}</td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: #6b7280;">No recent activity
+                            found.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    } @else {
+    <div class="loading-state" style="text-align: center; padding: 3rem;">
+        <div class="spinner"></div>
+        <p>Calculating dashboard statistics...</p>
+    </div>
+    }
+    }
+</div>
+
+<!-- Out of Stock Modal -->
+@if (showOutOfStockModal()) {
+<div class="modal-overlay" (click)="closeOutOfStockModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>🔴 Out of Stock Products</h2>
+            <button class="modal-close" (click)="closeOutOfStockModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            @if (vm$ | async; as vm) {
+            @if (getOutOfStockItems(vm.stock).length > 0) {
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of getOutOfStockItems(vm.stock); track item.id) {
+                    <tr>
+                        <td>{{ getProductName(vm.stock, vm.products, item.productId) }}</td>
+                        <td><span class="badge badge-danger">{{ item.quantity }}</span></td>
+                        <td>{{ item.expiryDate | date:'shortDate' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            } @else {
+            <p class="empty-message">✅ No products are out of stock!</p>
+            }
+            }
+        </div>
+    </div>
+</div>
+}
+
+<!-- Low Stock Modal -->
+@if (showLowStockModal()) {
+<div class="modal-overlay" (click)="closeLowStockModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>⚠️ Low Stock Products</h2>
+            <button class="modal-close" (click)="closeLowStockModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            @if (vm$ | async; as vm) {
+            @if (getLowStockItems(vm.stock).length > 0) {
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of getLowStockItems(vm.stock); track item.id) {
+                    <tr>
+                        <td>{{ getProductName(vm.stock, vm.products, item.productId) }}</td>
+                        <td><span class="badge badge-warning">{{ item.quantity }}</span></td>
+                        <td>{{ item.expiryDate | date:'shortDate' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            } @else {
+            <p class="empty-message">✅ All products are well stocked!</p>
+            }
+            }
+        </div>
+    </div>
+</div>
+}
+
+<!-- Expiring Soon Modal -->
+@if (showExpiringSoonModal()) {
+<div class="modal-overlay" (click)="closeExpiringSoonModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>📅 Expiring Soon Products</h2>
+            <button class="modal-close" (click)="closeExpiringSoonModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            @if (vm$ | async; as vm) {
+            @if (getExpiringSoonItems(vm.stock).length > 0) {
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Days Left</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of getExpiringSoonItems(vm.stock); track item.id) {
+                    <tr>
+                        <td>{{ getProductName(vm.stock, vm.products, item.productId) }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td><span class="badge badge-info">{{ item.expiryDate | date:'shortDate' }}</span></td>
+                        <td>
+                            {{ getDaysUntilExpiry(item.expiryDate) }} days
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            } @else {
+            <p class="empty-message">✅ No products expiring soon!</p>
+            }
+            }
+        </div>
+    </div>
+</div>
+}

@@ -1,0 +1,121 @@
+<div class="dashboard-container">
+    <!-- Sidebar / Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile-summary">
+            <div class="avatar-circle">{{ user?.fullName?.charAt(0) || 'U' }}</div>
+            <h3>{{ user?.fullName }}</h3>
+            <p>{{ user?.email }}</p>
+        </div>
+
+        <nav class="dashboard-nav">
+            <button [class.active]="activeTab === 'overview'" (click)="setActiveTab('overview')">
+                📊 Overview
+            </button>
+            <button [class.active]="activeTab === 'orders'" (click)="setActiveTab('orders')">
+                📦 My Orders
+            </button>
+            <button [class.active]="activeTab === 'history'" (click)="setActiveTab('history')">
+                🕒 Login History
+            </button>
+            <button class="logout-btn" (click)="logout()">
+                🚪 Logout
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+
+        <!-- Overview Tab -->
+        <div *ngIf="activeTab === 'overview'" class="tab-content fade-in">
+            <h2>👋 Welcome back, {{ user?.fullName }}!</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon blue">📦</div>
+                    <div class="info">
+                        <span class="label">Total Orders</span>
+                        <span class="value">{{ orders.length }}</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon green">📅</div>
+                    <div class="info">
+                        <span class="label">Last Login</span>
+                        <span class="value">{{ loginHistory[0]?.loginTime | date:'medium' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div *ngIf="activeTab === 'orders'" class="tab-content fade-in">
+            <h2>My Orders</h2>
+            <div class="table-responsive">
+                <table class="data-table" *ngIf="orders.length > 0; else noOrders">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of orders">
+                            <td>#{{ order.id?.substring(0, 8) || 'N/A' }}</td>
+                            <td>{{ order.createdAt | date:'medium' }}</td>
+                            <td>
+                                <span class="badge" [ngClass]="order.status.toLowerCase()">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>${{ order.total }}</td>
+                            <td>{{ order.items?.length || 0 }} items</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <ng-template #noOrders>
+                    <div class="empty-state">
+                        <p>You haven't placed any orders yet.</p>
+                        <a routerLink="/products" class="btn-primary">Start Shopping</a>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+
+        <!-- Login History Tab -->
+        <div *ngIf="activeTab === 'history'" class="tab-content fade-in">
+            <h2>Login Activity</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>IP Address</th>
+                            <th>Location</th>
+                            <th>Device</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of loginHistory">
+                            <td>{{ log.loginTime | date:'medium' }}</td>
+                            <td>
+                                <span class="badge" [class.success]="log.isSuccessful"
+                                    [class.danger]="!log.isSuccessful">
+                                    {{ log.isSuccessful ? 'Success' : 'Failed' }}
+                                </span>
+                            </td>
+                            <td>{{ log.ipAddress || 'Unknown' }}</td>
+                            <td>{{ log.location || 'Detecting...' }}</td>
+                            <td>{{ log.deviceType }} - {{ log.browser }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
